@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="theme-color" content="#101f31">
+  <meta name="referrer" content="no-referrer">
+  <title>관리자 시연판 · Hypercore Time</title>
+  <link rel="icon" href="./hypercore-time.png">
+  <link rel="stylesheet" href="./styles.css">
+  <script defer src="./demo-snapshot.js"></script>
+  <script defer src="./brand-package.js"></script>
+  <script defer src="./model.js"></script>
+  <script defer src="./app.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">본문으로 이동</a>
+  <div class="shell">
+    <aside>
+      <header class="masthead"><div class="wordmark"><span class="product-mark"><img src="./hypercore-time.png" alt=""></span><strong>Hypercore <em>Time</em></strong></div></header>
+      <div class="clinic">
+        <div id="clinic-mark" class="clinic-mark" aria-hidden="true"></div>
+        <div><strong id="clinic-name">가상 병원</strong><span id="branch-name"></span></div>
+      </div>
+      <nav aria-label="관리자 메뉴">
+        <a href="#overview"><i class="nav-icon grid-icon" aria-hidden="true"></i>근태 현황</a>
+        <a href="#ledger"><i class="nav-icon ledger-icon" aria-hidden="true"></i>기록 이력</a>
+        <a href="#branding"><i class="nav-icon brand-icon" aria-hidden="true"></i>병원 브랜딩</a>
+      </nav>
+      <div class="sidebar-footer"><span class="mode"><i aria-hidden="true"></i>로컬 모드</span><strong>HyperDoctor</strong></div>
+    </aside>
+    <main id="main" tabindex="-1">
+      <div class="preview-notice">
+        <p><strong>관리자 시연판</strong> 가상 지점의 근태 기록을 둘러보세요.</p>
+        <a href="https://time.hyperdoctor.app/">앱 설치 안내 <span aria-hidden="true">↗</span></a>
+      </div>
+      <div class="page-head">
+        <div><div class="context"><span class="sample-tag">가상 데이터</span><span id="context-mode">읽기 전용</span></div>
+        <h1 id="title">근태 현황</h1></div>
+        <p id="date-line"></p>
+      </div>
+      <noscript>가상 근태 자료를 조회하려면 JavaScript를 켜 주세요.</noscript>
+      <div id="error" role="alert" hidden></div>
+
+      <section id="overview" aria-labelledby="title" hidden>
+        <div class="hero">
+          <div class="hero-copy">
+            <h2><i class="signal" aria-hidden="true"></i>최근 근태 기록</h2>
+            <div id="hero-time" class="hero-time"></div>
+            <p id="hero-event"></p>
+          </div>
+          <div class="hero-art" aria-hidden="true"><div class="orbit"></div><img src="./hypercore-time.png" alt=""></div>
+        </div>
+
+        <div id="metrics" class="metrics"></div>
+        <div class="overview-grid">
+          <div class="panel staff-panel">
+            <div class="panel-head"><h2>직원별 근태</h2><span id="result-count" class="count" role="status"></span></div>
+            <div class="filters">
+              <label class="search"><span class="visually-hidden">직원 이름, 부서 또는 식별자 검색</span><input id="search" type="search" autocomplete="off" placeholder="이름, 부서, 식별자 검색"></label>
+              <label class="select"><span class="visually-hidden">상태</span><select id="status"></select></label>
+            </div>
+            <div class="table-wrap"><table class="employees"><thead><tr><th scope="col">직원</th><th scope="col" class="department">부서</th><th scope="col">근태 상태</th><th scope="col">최근 기록</th></tr></thead>
+              <tbody id="employee-rows"></tbody></table></div>
+            <div id="empty" class="empty" hidden><p>조건에 맞는 직원이 없습니다.</p><button type="button" id="reset-filter">필터 초기화</button></div>
+          </div>
+          <section class="panel activity-panel" aria-labelledby="activity-title">
+            <div class="panel-head"><h2 id="activity-title">시간대별 기록</h2><i class="activity-icon" aria-hidden="true"></i></div>
+            <div class="activity-body">
+              <p class="activity-total"><strong id="activity-total"></strong>건</p>
+              <ol class="activity-bars" id="activity-bars" aria-label="두 시간 단위 근태 기록 건수"></ol>
+              <div class="axis" aria-hidden="true"><span>00시</span><span>06시</span><span>12시</span><span>18시</span><span>24시</span></div>
+              <dl class="activity-legend" id="activity-legend"></dl>
+            </div>
+            <a class="action-link" href="#ledger">전체 기록 보기 <span aria-hidden="true">↗</span></a>
+          </section>
+        </div>
+      </section>
+
+      <section id="ledger" aria-labelledby="title" hidden>
+        <div class="panel"><div class="panel-head"><h2>근태 원본 기록</h2><span id="event-count" class="count"></span></div>
+          <div class="table-wrap"><table><thead><tr><th scope="col">기록 시각</th><th scope="col">직원</th><th scope="col">유형</th><th scope="col">검토 표시</th></tr></thead><tbody id="event-rows"></tbody></table></div>
+          <p id="empty-ledger" class="empty" hidden>선택한 기준일의 기록이 없습니다.</p>
+        </div>
+      </section>
+      <section id="branding" aria-labelledby="title" hidden>
+        <div class="brand-layout">
+          <div class="panel brand-panel">
+            <h2>병원 로고 설정</h2>
+            <p>이 브라우저에서 가상 지점에 적용할 로고와 강조색을 선택하세요.</p>
+            <div class="brand-control"><label for="logo">병원 로고</label>
+              <div class="logo-drop" id="logo-drop">
+                <span class="upload-glyph" aria-hidden="true">↑</span><strong>이미지를 여기에 놓으세요</strong>
+                <span id="logo-help">PNG · JPG · 최대 4 MB</span>
+                <input type="file" id="logo" accept="image/png,image/jpeg" aria-describedby="logo-help">
+                <button type="button" id="choose-logo">로고 파일 선택</button>
+              </div>
+            </div>
+            <div class="brand-control brand-color"><label for="accent">병원 강조색</label>
+              <div class="color-row"><input id="accent" type="color"><output for="accent" id="color-value"></output></div>
+            </div>
+            <div class="brand-actions"><button type="button" id="save-brand">이 지점 설정 저장</button><button type="button" id="reset-brand">병원 기본 설정으로 복원</button></div>
+            <p id="brand-feedback" role="status"></p>
+          </div>
+          <div class="tablet-column">
+            <section class="brand-preview" aria-labelledby="preview-title">
+              <h2 id="preview-title"><i class="signal" aria-hidden="true"></i>태블릿 로고 미리보기</h2>
+              <div class="preview-device"><div class="preview-panel">
+                <div class="preview-top"><span>공용 태블릿</span><span class="preview-status">로컬 모드</span></div>
+                <div class="preview-clinic"><div id="preview-mark" class="clinic-mark" aria-hidden="true"></div>
+                  <div><strong id="preview-name"></strong><span id="preview-branch"></span></div></div>
+                <div class="preview-rule"></div><div class="preview-clock">09:00 <span>사업장 시각 예시</span></div>
+              </div></div>
+            </section>
+            <div class="panel export-panel"><h2>공용 태블릿에 적용</h2>
+              <p>표시 파일을 가상 항구점의 시연용 태블릿 앱에 옮긴 뒤, 관리자 화면에서 가져오세요.</p>
+              <button type="button" id="export-brand">태블릿 표시 파일 내보내기 <span aria-hidden="true">↓</span></button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+  <dialog id="employee-detail" aria-labelledby="detail-title">
+    <div class="dialog-head"><div><span class="detail-kicker">직원 근태 기록</span><h2 id="detail-title"></h2></div><button type="button" id="close-detail" autofocus>닫기</button></div>
+    <p id="detail-meta"></p><p id="detail-date"></p><ol id="detail-events"></ol>
+  </dialog>
+</body>
+</html>

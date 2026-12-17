@@ -3,128 +3,164 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
-  <meta name="theme-color" content="#101f31">
+  <meta name="theme-color" content="#132f3d">
   <meta name="referrer" content="no-referrer">
-  <title>관리자 시연판 · Hypercore Time</title>
-  <link rel="icon" href="./hypercore-time.png">
-  <link rel="stylesheet" href="./styles.css">
-  <script defer src="./demo-snapshot.js"></script>
-  <script defer src="./brand-package.js"></script>
-  <script defer src="./model.js"></script>
-  <script defer src="./app.js"></script>
+  <meta name="description" content="Hypercore Time 관리자 앱으로 가상 직원 등록부터 얼굴 확인, 출퇴근 기록의 실시간 반영까지 시험하세요.">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'">
+  <title>Hypercore Time · 관리자 앱 연동 시험판</title>
+  <link rel="canonical" href="https://time-admin.hyperdoctor.app/">
+  <link rel="icon" href="./brand.png" type="image/png">
+  <link rel="stylesheet" href="./trial.css">
 </head>
-<body>
-  <a class="skip-link" href="#main">본문으로 이동</a>
-  <div class="shell">
-    <aside>
-      <header class="masthead"><div class="wordmark"><span class="product-mark"><img src="./hypercore-time.png" alt=""></span><strong>Hypercore <em>Time</em></strong></div></header>
-      <div class="clinic">
-        <div id="clinic-mark" class="clinic-mark" aria-hidden="true"></div>
-        <div><strong id="clinic-name">가상 병원</strong><span id="branch-name"></span></div>
-      </div>
-      <nav aria-label="관리자 메뉴">
-        <a href="#overview"><i class="nav-icon grid-icon" aria-hidden="true"></i>근태 현황</a>
-        <a href="#ledger"><i class="nav-icon ledger-icon" aria-hidden="true"></i>기록 이력</a>
-        <a href="#branding"><i class="nav-icon brand-icon" aria-hidden="true"></i>병원 브랜딩</a>
+<body class="admin">
+  <a class="skip" href="#content">본문으로 이동</a>
+  <header>
+    <div class="wrap row">
+      <a class="brand" href="./" aria-label="Hypercore Time 관리자 앱 홈"><img width="46" height="46" src="./brand.png" alt="">Hypercore <em>Time</em></a>
+      <nav aria-label="기기별 시험판">
+        <a href="https://time.hyperdoctor.app/" >태블릿 앱</a>
+        <a href="https://time-admin.hyperdoctor.app/" aria-current="page">관리자 앱</a>
       </nav>
-      <div class="sidebar-footer"><span class="mode"><i aria-hidden="true"></i>로컬 모드</span><strong>HyperDoctor</strong></div>
-    </aside>
-    <main id="main" tabindex="-1">
-      <div class="preview-notice">
-        <p><strong>관리자 시연판</strong> 가상 지점의 근태 기록을 둘러보세요.</p>
-        <a href="https://time.hyperdoctor.app/">앱 설치 안내 <span aria-hidden="true">↗</span></a>
-      </div>
-      <div class="page-head">
-        <div><div class="context"><span class="sample-tag">가상 데이터</span><span id="context-mode">읽기 전용</span></div>
-        <h1 id="title">근태 현황</h1></div>
-        <p id="date-line"></p>
-      </div>
-      <noscript>가상 근태 자료를 조회하려면 JavaScript를 켜 주세요.</noscript>
-      <div id="error" role="alert" hidden></div>
-
-      <section id="overview" aria-labelledby="title" hidden>
-        <div class="hero">
-          <div class="hero-copy">
-            <h2><i class="signal" aria-hidden="true"></i>최근 근태 기록</h2>
-            <div id="hero-time" class="hero-time"></div>
-            <p id="hero-event"></p>
-          </div>
-          <div class="hero-art" aria-hidden="true"><div class="orbit"></div><img src="./hypercore-time.png" alt=""></div>
-        </div>
-
-        <div id="metrics" class="metrics"></div>
-        <div class="overview-grid">
-          <div class="panel staff-panel">
-            <div class="panel-head"><h2>직원별 근태</h2><span id="result-count" class="count" role="status"></span></div>
-            <div class="filters">
-              <label class="search"><span class="visually-hidden">직원 이름, 부서 또는 식별자 검색</span><input id="search" type="search" autocomplete="off" placeholder="이름, 부서, 식별자 검색"></label>
-              <label class="select"><span class="visually-hidden">상태</span><select id="status"></select></label>
-            </div>
-            <div class="table-wrap"><table class="employees"><thead><tr><th scope="col">직원</th><th scope="col" class="department">부서</th><th scope="col">근태 상태</th><th scope="col">최근 기록</th></tr></thead>
-              <tbody id="employee-rows"></tbody></table></div>
-            <div id="empty" class="empty" hidden><p>조건에 맞는 직원이 없습니다.</p><button type="button" id="reset-filter">필터 초기화</button></div>
-          </div>
-          <section class="panel activity-panel" aria-labelledby="activity-title">
-            <div class="panel-head"><h2 id="activity-title">시간대별 기록</h2><i class="activity-icon" aria-hidden="true"></i></div>
-            <div class="activity-body">
-              <p class="activity-total"><strong id="activity-total"></strong>건</p>
-              <ol class="activity-bars" id="activity-bars" aria-label="두 시간 단위 근태 기록 건수"></ol>
-              <div class="axis" aria-hidden="true"><span>00시</span><span>06시</span><span>12시</span><span>18시</span><span>24시</span></div>
-              <dl class="activity-legend" id="activity-legend"></dl>
-            </div>
-            <a class="action-link" href="#ledger">전체 기록 보기 <span aria-hidden="true">↗</span></a>
-          </section>
-        </div>
-      </section>
-
-      <section id="ledger" aria-labelledby="title" hidden>
-        <div class="panel"><div class="panel-head"><h2>근태 원본 기록</h2><span id="event-count" class="count"></span></div>
-          <div class="table-wrap"><table><thead><tr><th scope="col">기록 시각</th><th scope="col">직원</th><th scope="col">유형</th><th scope="col">검토 표시</th></tr></thead><tbody id="event-rows"></tbody></table></div>
-          <p id="empty-ledger" class="empty" hidden>선택한 기준일의 기록이 없습니다.</p>
-        </div>
-      </section>
-      <section id="branding" aria-labelledby="title" hidden>
-        <div class="brand-layout">
-          <div class="panel brand-panel">
-            <h2>병원 로고 설정</h2>
-            <p>이 브라우저에서 가상 지점에 적용할 로고와 강조색을 선택하세요.</p>
-            <div class="brand-control"><label for="logo">병원 로고</label>
-              <div class="logo-drop" id="logo-drop">
-                <span class="upload-glyph" aria-hidden="true">↑</span><strong>이미지를 여기에 놓으세요</strong>
-                <span id="logo-help">PNG · JPG · 최대 4 MB</span>
-                <input type="file" id="logo" accept="image/png,image/jpeg" aria-describedby="logo-help">
-                <button type="button" id="choose-logo">로고 파일 선택</button>
-              </div>
-            </div>
-            <div class="brand-control brand-color"><label for="accent">병원 강조색</label>
-              <div class="color-row"><input id="accent" type="color"><output for="accent" id="color-value"></output></div>
-            </div>
-            <div class="brand-actions"><button type="button" id="save-brand">이 지점 설정 저장</button><button type="button" id="reset-brand">병원 기본 설정으로 복원</button></div>
-            <p id="brand-feedback" role="status"></p>
-          </div>
-          <div class="tablet-column">
-            <section class="brand-preview" aria-labelledby="preview-title">
-              <h2 id="preview-title"><i class="signal" aria-hidden="true"></i>태블릿 로고 미리보기</h2>
-              <div class="preview-device"><div class="preview-panel">
-                <div class="preview-top"><span>공용 태블릿</span><span class="preview-status">로컬 모드</span></div>
-                <div class="preview-clinic"><div id="preview-mark" class="clinic-mark" aria-hidden="true"></div>
-                  <div><strong id="preview-name"></strong><span id="preview-branch"></span></div></div>
-                <div class="preview-rule"></div><div class="preview-clock">09:00 <span>사업장 시각 예시</span></div>
-              </div></div>
-            </section>
-            <div class="panel export-panel"><h2>공용 태블릿에 적용</h2>
-              <p>표시 파일을 가상 항구점의 시연용 태블릿 앱에 옮긴 뒤, 관리자 화면에서 가져오세요.</p>
-              <button type="button" id="export-brand">태블릿 표시 파일 내보내기 <span aria-hidden="true">↓</span></button>
-            </div>
-          </div>
-        </div>
-      </section>
-    </main>
+    </div>
+  </header>
+  <main id="content" class="wrap" tabindex="-1">
+    <section class="hero" aria-labelledby="title">
+  <div class="pitch">
+    <div class="edition"><span>통합 시험판 · 0.6</span> 태블릿 1대 · 14일</div>
+    <h1 id="title">Mac 관리자 앱</h1>
+    <p>가상 직원을 등록하고 태블릿의 출퇴근 기록을 실시간으로 확인하세요. 이 Mac에서 관리자 프로그램을 먼저 실행해 주세요.</p>
+    <div class="buttons">
+      <a class="button" href="http://127.0.0.1:48182/" target="_blank" rel="noopener noreferrer">
+        관리자 앱 열기 <span aria-hidden="true">↗</span>
+      </a>
+      <a class="button secondary" href="https://github.com/redpain01-dev/hypercore-time-download/releases/download/pilot-2026.12.17.3/hypercore-time-admin-mac.zip" download="hypercore-time-admin-mac.zip">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v13m-5-5 5 5 5-5M4 16v5h16v-5"/></svg>
+        Mac용 ZIP 다운로드
+      </a>
+    </div>
+    <p class="size">macOS · Node.js 24 필요 · 1.3 MB</p>
+    <a class="tip" href="#mac">처음이라면 ZIP을 풀고 Hypercore-Time.command 실행 <span aria-hidden="true">↓</span></a>
   </div>
-  <dialog id="employee-detail" aria-labelledby="detail-title">
-    <div class="dialog-head"><div><span class="detail-kicker">직원 근태 기록</span><h2 id="detail-title"></h2></div><button type="button" id="close-detail" autofocus>닫기</button></div>
-    <p id="detail-meta"></p><p id="detail-date"></p><ol id="detail-events"></ol>
-  </dialog>
+  <figure class="screen">
+    <div class="frame"><img src="./attendance.png" width="1366" height="1102" alt="가상 직원의 출퇴근 기록 시각과 수신 시각을 구분하는 관리자 화면"></div>
+    <figcaption>관리자 앱 화면 예시 · 가상 지점</figcaption>
+  </figure>
+</section>
+
+    <section aria-labelledby="join-title" id="join">
+      <div class="join-head">
+        <h2 id="join-title">처음 연결하는 방법</h2>
+        <p>Mac과 태블릿을 같은 Wi-Fi에 연결하고 스마트폰에 인증 앱을 준비하세요.</p>
+      </div>
+      <ol class="guide">
+        <li>
+          <div class="guide-label">
+            <span>01</span>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="13" rx="2"/><path d="M1 20h22"/></svg>
+            Mac
+          </div>
+          <h3>관리자 계정 만들기</h3>
+          <p>관리자 ID와 12자 이상 비밀번호를 설정하고 Mac의 Wi-Fi 주소를 선택하세요. <strong>스마트폰 인증 앱</strong>에서 첫 번째 QR을 읽고 Mac에 6자리 코드를 입력하세요.</p>
+          <a href="#mac">Mac 실행 안내 <span aria-hidden="true">↗</span></a>
+        </li>
+        <li>
+          <div class="guide-label">
+            <span>02</span>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="M18.5 11v2"/></svg>
+            태블릿
+          </div>
+          <h3>기기 연결용 QR 스캔하기</h3>
+          <p>설치 직후 <strong>열기 → 태블릿 연결 QR 스캔</strong>을 누르고 카메라를 허용하세요. Mac의 ‘태블릿 연결’에 뜨는 두 번째 QR을 5분 안에 태블릿으로 읽으세요.</p>
+          <a href="https://time.hyperdoctor.app/">태블릿 앱 페이지 <span aria-hidden="true">↗</span></a>
+        </li>
+        <li>
+          <div class="guide-label">
+            <span>03</span>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 4 5v6c0 5 4.5 9.5 8 11 3.5-1.5 8-6 8-11V5z"/><path d="m8.5 12 2.5 2.5 4.5-5"/></svg>
+            두 기기
+          </div>
+          <h3>설치 ID 확인하기</h3>
+          <p>두 화면의 <strong>설치 ID 끝 8자리</strong>가 일치할 때만 Mac에서 확인란을 선택하고 <strong>연결 승인</strong>을 누르세요. 태블릿에서 <strong>안내 확인 · 시험 시작</strong>을 선택하세요.</p>
+          <a href="#test">첫 출퇴근 시험하기 <span aria-hidden="true">↓</span></a>
+        </li>
+      </ol>
+    </section>
+    <section id="test" aria-labelledby="test-title">
+      <div class="record">
+        <div>
+          <div class="eyebrow">연결 후 확인</div>
+          <h2 id="test-title">직원 등록부터 <br>첫 출퇴근까지</h2>
+          <p>가상 사번과 가명을 사용하세요. 시험에 동의한 참여자만 얼굴을 등록하세요. 실제 인사·급여 자료로 사용할 수 없습니다.</p>
+        </div>
+        <ol class="flow">
+          <li><strong>Mac · 가상 직원 등록</strong>‘직원 관리 열기’에서 로그인하고 ‘직원 등록’을 누르세요. 가상 직원 정보와 얼굴 등록 동의 여부를 입력한 뒤 비밀번호와 새 6자리 코드로 저장하세요. ‘명부 반영 완료’를 확인하세요.</li>
+          <li><strong>태블릿 · 얼굴 등록</strong>오른쪽 아래 ‘관리자 모드 → 사번으로 직원 확인’에서 사번과 관리자 인증 정보를 입력하세요. 현장에서 본인과 동의를 확인한 뒤 확인란을 선택하고 ‘7단계 얼굴 등록 시작’을 누르세요.</li>
+          <li><strong>두 기기 · 실시간 반영 확인</strong>태블릿에서 ‘출근 → 얼굴 확인 시작’을 누르세요. Mac의 ‘출퇴근 기록’에 같은 사번과 기록 시각이 뜨면 퇴근도 시험하세요.</li>
+        </ol>
+      </div>
+    </section>
+    <section id="help" aria-labelledby="help-title">
+      <h2 id="help-title">설치와 연결 도움말</h2>
+      <details open id="mac">
+        <summary>Mac에서 관리자 앱이 열리지 않아요.</summary>
+        <div>
+          <p>같은 Mac에서 관리자 프로그램이 실행 중일 때만 ‘관리자 앱 열기’가 작동합니다. 프로그램을 종료했다면 <strong>Hypercore-Time.command</strong>를 다시 실행하세요. 시험 중에는 실행 창을 열어 두세요.</p>
+          <p>처음 사용한다면 <a href="https://time-admin.hyperdoctor.app/">관리자 앱 페이지</a>에서 ZIP을 받고 압축을 푼 뒤 <strong>Hypercore-Time.command</strong>를 실행하세요. Node.js 24와 macOS 기본 OpenSSL이 필요합니다. Mac의 보안 정책으로 실행이 차단되면 기기 관리자에게 문의하세요.</p>
+        </div>
+      </details>
+      <details>
+        <summary>태블릿에 어떤 앱을 설치해야 하나요?</summary>
+        <div>
+          <p>태블릿의 <a href="https://time.hyperdoctor.app/">다운로드 페이지</a>에서 <strong>태블릿 시험 APK 다운로드</strong>를 누르세요. 다운로드 알림이나 파일 → 다운로드에서 APK를 열고 설치를 선택하세요. 기기 정책으로 설치가 차단되면 기기 관리자에게 문의하세요.</p>
+          <p>앱 이름과 아이콘이 같아 설치 직후 <strong>열기</strong>를 누르는 것이 가장 쉽습니다. 화면에서 <strong>통합 시험판 · 0.6</strong> 표시를 확인하세요. 얼굴 시험 앱 0.5-lab과 시연판은 별도로 유지되며 관리자 앱에 연결되지 않습니다. 기존 시험 앱에 등록한 얼굴은 가져오지 않습니다.</p>
+        </div>
+      </details>
+      <details>
+        <summary>QR이 두 가지예요. 어느 것을 스캔하나요?</summary>
+        <div>
+          <p>첫 번째는 관리자 본인을 위한 인증기 등록용입니다. <strong>스마트폰의 인증 앱</strong>에서 스캔하세요. 두 번째는 한 번만 쓰는 기기 연결용입니다. <strong>태블릿 시험 앱</strong>에서 스캔하세요. 두 QR 모두 출퇴근에는 쓸 수 없습니다.</p>
+          <p>태블릿 연결용 QR은 5분간 유효합니다. 만료되면 Mac에서 새로 발급하세요. 등록 화면, QR, 인증 코드는 다른 사람과 공유하지 마세요. 인증 앱의 6자리 코드는 30초마다 바뀝니다. 재인증할 때는 다음 코드가 나타날 때까지 기다리세요.</p>
+        </div>
+      </details>
+      <details>
+        <summary>사번을 확인하거나 얼굴을 등록할 수 없어요.</summary>
+        <div>
+          <p>Mac에서 ‘태블릿 연결됨’과 ‘명부 반영 완료’를 먼저 확인하세요. 태블릿의 관리자 모드에서 ‘얼굴 등록 전 카메라 허용’이 보이면 허용한 뒤 사번으로 직원을 확인하세요.</p>
+          <p>Mac에서 설정한 같은 관리자 ID와 비밀번호를 사용하세요. 스마트폰 인증 앱에서 새 코드가 표시될 때마다 한 번씩만 쓸 수 있습니다. 얼굴 등록을 시작하기 전에 당사자가 동의했는지 확인하세요.</p>
+        </div>
+      </details>
+      <details>
+        <summary>연결이 끊기거나 기록이 보이지 않아요.</summary>
+        <div>
+          <p>Mac의 관리자 프로그램과 태블릿 시험 앱을 열어 두세요. Mac과 태블릿이 서로 통신할 수 있는 같은 내부망인지 확인하세요. Mac의 Wi-Fi 주소가 바뀌었거나 게스트 Wi-Fi에서 기기 간 통신이 차단되었다면 담당자에게 문의하세요.</p>
+          <p>유효한 명부로 오프라인에서 저장한 기록은 다시 연결되면 자동 전송됩니다. Mac의 <strong>출퇴근 기록</strong>에서 기록 시각과 수신 시각을 확인하세요. 같은 기록을 반복해서 입력하거나 앱을 삭제하지 마세요.</p>
+        </div>
+      </details>
+      <details>
+        <summary>얼굴 정보는 어디에 보관되나요?</summary>
+        <div>
+          <p>얼굴 등록과 비교는 공용 태블릿에서 처리합니다. 등록한 얼굴의 특징값은 태블릿 안에 암호화해 보관합니다. 관리자 Mac에는 얼굴 사진이나 특징값이 전달되지 않습니다.</p>
+          <p>시험 종료 또는 동의 철회 시 관리자와 함께 태블릿에서 얼굴 정보를 삭제하고 Mac에서도 동의 상태를 변경하세요. ‘명부 반영 완료’를 확인하세요. 연결 기간은 14일입니다. 만료되기 전에 직접 삭제해 주세요.</p>
+        </div>
+      </details>
+      <details>
+        <summary>다운로드 파일의 SHA-256 확인하기</summary>
+        <div>
+          <dl>
+            <dt>태블릿 시험 APK</dt><dd><code>504150d6e5406c4e8eea989704899e4ae6dfce6642ff398cbfb6af519c804f85</code></dd>
+            <dt>Mac용 관리자 ZIP</dt><dd><code>bae3d2d46bf669e836b5f95de81d74c898de5e5138557ff5ec14ed2417b2fbc3</code></dd>
+          </dl>
+        </div>
+      </details>
+    </section>
+
+    <section class="other" aria-labelledby="more-title">
+      <h2 id="more-title">관리자 화면만 둘러보려면</h2>
+      <p>설치 없이 가상 지점의 근태 현황과 병원 브랜딩을 체험하세요. 태블릿에 연결되지 않는 독립 시연판입니다.</p>
+      <a href="./demo.html">관리자 시연판 열기 <span aria-hidden="true">→</span></a>
+    </section>
+
+  </main>
+  <footer class="wrap"><span>HyperDoctor <span aria-hidden="true">/</span> Hypercore Time</span><a href="https://time.hyperdoctor.app/open-source-notices.txt">오픈소스 고지</a></footer>
 </body>
 </html>
